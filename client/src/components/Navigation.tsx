@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { Link as ScrollLink } from "react-scroll";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { LeadDialog } from "./LeadDialog";
 
@@ -19,8 +19,15 @@ export function Navigation() {
   const navLinks = [
     { name: "The Framework", to: "framework" },
     { name: "Services", to: "services" },
-    { name: "Why Architecture?", to: "why-us" },
+    { name: "Why Architecture?", to: "why" },
   ];
+
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
     <header 
@@ -41,17 +48,18 @@ export function Navigation() {
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <ScrollLink
+          {navLinks.map((link, idx) => (
+            <motion.button
               key={link.name}
-              to={link.to}
-              smooth={true}
-              duration={500}
-              offset={-100}
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.1 }}
+              onClick={() => scrollToSection(link.to)}
               className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+              data-testid={`nav-link-${link.to}`}
             >
               {link.name}
-            </ScrollLink>
+            </motion.button>
           ))}
           <LeadDialog 
             trigger={
@@ -73,15 +81,14 @@ export function Navigation() {
             <SheetContent side="right" className="bg-background/95 backdrop-blur-xl border-l border-white/10">
               <div className="flex flex-col gap-8 mt-10">
                 {navLinks.map((link) => (
-                  <ScrollLink
+                  <button
                     key={link.name}
-                    to={link.to}
-                    smooth={true}
-                    duration={500}
-                    className="text-xl font-display font-medium text-foreground hover:text-primary transition-colors cursor-pointer"
+                    onClick={() => scrollToSection(link.to)}
+                    className="text-xl font-display font-medium text-foreground hover:text-primary transition-colors cursor-pointer text-left"
+                    data-testid={`mobile-nav-link-${link.to}`}
                   >
                     {link.name}
-                  </ScrollLink>
+                  </button>
                 ))}
                 <LeadDialog 
                   trigger={
